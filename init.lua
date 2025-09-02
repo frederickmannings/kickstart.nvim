@@ -666,7 +666,9 @@ require('lazy').setup({
       --  By default, Neovim doesn't support everything that is in the LSP specification.
       --  When you add blink.cmp, luasnip, etc. Neovim now has *more* capabilities.
       --  So, we create new capabilities with blink.cmp, and then broadcast that to the servers.
-      local capabilities = require('blink.cmp').get_lsp_capabilities()
+      --  TODO Neovim 0.11+ support: https://github.com/nvim-lua/kickstart.nvim/pull/1475/files
+      --  Pull in when updated
+      -- local capabilities = require('blink.cmp').get_lsp_capabilities()
 
       -- Enable the following language servers
       --  Feel free to add/remove any LSPs that you want here. They will automatically be installed.
@@ -676,16 +678,10 @@ require('lazy').setup({
         gopls = {},
         svelte = {},
         tailwindcss = {},
-        pyright = {
+        jedi_language_server = {
           settings = {
-            python = {
-              analysis = {
-                typeCheckingMode = 'strict',
-                autoImportCompletions = true,
-                useLibraryCodeForTypes = true,
-              },
-              pythonPath = vim.fn.getcwd() .. '/.venv/bin/python',
-              venvPath = vim.fn.getcwd() .. '/.venv',
+            workspace = {
+              environmentPath = vim.fn.getcwd() .. '/.venv/bin/python',
             },
           },
         },
@@ -748,6 +744,12 @@ require('lazy').setup({
         },
       }
 
+      ---@type MasonLspconfigSettings
+      ---@diagnostic disable-next-line: missing-fields
+      require('mason-lspconfig').setup {
+        automatic_enable = vim.tbl_keys(servers or {}),
+      }
+
       -- Ensure the servers and tools above are installed
       --
       -- To check the current status of installed tools and/or manually install
@@ -772,7 +774,7 @@ require('lazy').setup({
         'latexindent',
         'markdownlint',
         -- python
-        'pyright',
+        'jedi-language-server',
         'ruff',
         'mypy',
       })
