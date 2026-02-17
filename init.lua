@@ -674,7 +674,7 @@ require('lazy').setup({
       --  So, we create new capabilities with blink.cmp, and then broadcast that to the servers.
       --  TODO Neovim 0.11+ support: https://github.com/nvim-lua/kickstart.nvim/pull/1475/files
       --  Pull in when updated
-      -- local capabilities = require('blink.cmp').get_lsp_capabilities()
+      local capabilities = require('blink.cmp').get_lsp_capabilities()
 
       -- Enable the following language servers
       --  Feel free to add/remove any LSPs that you want here. They will automatically be installed.
@@ -763,9 +763,7 @@ require('lazy').setup({
               auxDirectory = '.',
             },
           },
-          rootDirectory = function(fname)
-            return require('lspconfig.util').root_pattern('.latexmkrc', '.git', 'main.tex', '*.tex')(fname)
-          end,
+          rootDirectory = function(fname) return require('lspconfig.util').root_pattern('.latexmkrc', '.git', 'main.tex', '*.tex')(fname) end,
         },
         zls = {
           settings = {
@@ -778,12 +776,6 @@ require('lazy').setup({
         },
       }
 
-      ---@type MasonLspconfigSettings
-      ---@diagnostic disable-next-line: missing-fields
-      require('mason-lspconfig').setup {
-        automatic_enable = vim.tbl_keys(servers or {}),
-      }
-
       -- Ensure the servers and tools above are installed
       --
       -- To check the current status of installed tools and/or manually install
@@ -791,28 +783,36 @@ require('lazy').setup({
       --    :Mason
       --
       -- You can press `g?` for help in this menu.
-      local ensure_installed = vim.tbl_keys(servers or {})
+      --
+      -- Map of lspconfig server names to their Mason package names
+      -- Only needed when the names differ
+      local lsp_to_mason_map = {
+        ts_ls = 'typescript-language-server',
+        svelte = 'svelte-language-server',
+        tailwindcss = 'tailwindcss-language-server',
+        lua_ls = 'lua-language-server',
+        texlab = 'texlab',
+        ruff = 'ruff',
+        pyright = 'pyright',
+        gopls = 'gopls',
+        zls = 'zls',
+        cssls = 'css-lsp',
+      }
+
+      local ensure_installed = vim.tbl_keys(lsp_to_mason_map)
+      -- map the lspconfig names to mason names
+      ensure_installed = vim.tbl_map(function(name) return lsp_to_mason_map[name] or name end, ensure_installed)
+
+      -- Add any extra tools that aren't LSP servers
       vim.list_extend(ensure_installed, {
-        'lua_ls',
-        'stylua', -- Used to format Lua code,
+        'stylua',
         'gofumpt',
         'golines',
         'goimports',
         'golangci-lint',
-        'golines',
         'revive',
-        'svelte-language-server',
-        'tailwindcss-language-server',
-        'typescript-language-server',
-        'texlab',
         'latexindent',
         'markdownlint',
-        'cssls',
-        -- python
-        'pyright',
-        'ruff',
-        -- zig
-        'zls',
       })
 
       require('mason-tool-installer').setup { ensure_installed = ensure_installed }
@@ -943,17 +943,13 @@ require('lazy').setup({
           --    https://github.com/rafamadriz/friendly-snippets
           {
             'rafamadriz/friendly-snippets',
-            config = function()
-              require('luasnip.loaders.from_vscode').lazy_load()
-            end,
+            config = function() require('luasnip.loaders.from_vscode').lazy_load() end,
           },
         },
         opts = {},
         -- event = 'InsertEnter',
         -- custom config to define snip files
-        config = function()
-          require('luasnip.loaders.from_lua').lazy_load { paths = { './lua/custom/luasnip/' } }
-        end,
+        config = function() require('luasnip.loaders.from_lua').lazy_load { paths = { './lua/custom/luasnip/' } } end,
       },
     },
     --- @module 'blink.cmp'
