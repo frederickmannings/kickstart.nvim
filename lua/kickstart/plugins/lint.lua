@@ -8,7 +8,8 @@ return {
 
       lint.linters_by_ft = {
         markdown = { 'markdownlint' },
-        python = { 'mypy', 'ruff' },
+        -- python = { 'mypy', 'ruff' },
+        python = { 'ruff' },
         javascript = { 'eslint' },
         typescript = { 'eslint' },
         javascriptreact = { 'eslint' },
@@ -35,26 +36,26 @@ return {
         return tool_name
       end
 
-      -- custom mypy configuration to respect pyproject.toml and use local venv
-      lint.linters.mypy.cmd = function()
-        return get_project_tool_cmd 'mypy'
-      end
-      lint.linters.mypy.args = {
-        '--strict',
-        '--show-column-numbers',
-        '--show-error-end',
-        '--hide-error-codes',
-        '--hide-error-context',
-        '--no-color-output',
-        '--no-error-summary',
-        '--no-pretty',
-
-        function()
-          -- Add the current file as the target
-          return vim.api.nvim_buf_get_name(0)
-        end,
-        '-',
-      }
+      -- -- custom mypy configuration to respect pyproject.toml and use local venv
+      -- lint.linters.mypy.cmd = function()
+      --   return get_project_tool_cmd 'mypy'
+      -- end
+      -- lint.linters.mypy.args = {
+      --   '--strict',
+      --   '--show-column-numbers',
+      --   '--show-error-end',
+      --   '--hide-error-codes',
+      --   '--hide-error-context',
+      --   '--no-color-output',
+      --   '--no-error-summary',
+      --   '--no-pretty',
+      --
+      --   function()
+      --     -- Add the current file as the target
+      --     return vim.api.nvim_buf_get_name(0)
+      --   end,
+      --   '-',
+      -- }
 
       -- custom ruff configuration to respect pyproject.toml and use local venv
       lint.linters.ruff.cmd = function()

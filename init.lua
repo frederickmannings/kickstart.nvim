@@ -681,14 +681,28 @@ require('lazy').setup({
       --  See `:help lsp-config` for information about keys and how to configure
       local servers = {
         -- clangd = {},
+        cssls = {
+          settings = {
+            css = {
+              validate = false, -- Let nvim-lint handle validation
+            },
+            scss = {
+              validate = false,
+            },
+            less = {
+              validate = false,
+            },
+          },
+        },
         gopls = {},
         svelte = {},
         tailwindcss = {},
         ruff = {},
-        jedi_language_server = {
+        pyright = {
           settings = {
-            workspace = {
-              environmentPath = vim.fn.getcwd() .. '/.venv/bin/python',
+            python = {
+              pythonPath = vim.fn.getcwd() .. '/.venv/bin/python',
+              venvPath = vim.fn.getcwd(),
             },
           },
         },
@@ -698,7 +712,11 @@ require('lazy').setup({
         --    https://github.com/pmizio/typescript-tools.nvim
         --
         -- But for many setups, the LSP (`ts_ls`) will work just fine
-        ts_ls = {},
+        ts_ls = {
+          settings = {
+            ft = '.tsx',
+          },
+        },
         --
 
         lua_ls = {
@@ -749,6 +767,15 @@ require('lazy').setup({
             return require('lspconfig.util').root_pattern('.latexmkrc', '.git', 'main.tex', '*.tex')(fname)
           end,
         },
+        zls = {
+          settings = {
+            enable_build_on_save = true,
+            include_dirs = {
+              '/opt/ros/jazzy/include',
+              '/opt/ros/jazzy/lib',
+            },
+          },
+        },
       }
 
       ---@type MasonLspconfigSettings
@@ -780,10 +807,12 @@ require('lazy').setup({
         'texlab',
         'latexindent',
         'markdownlint',
+        'cssls',
         -- python
-        'jedi-language-server',
+        'pyright',
         'ruff',
-        'mypy',
+        -- zig
+        'zls',
       })
 
       require('mason-tool-installer').setup { ensure_installed = ensure_installed }
@@ -867,6 +896,8 @@ require('lazy').setup({
         scss = { 'prettierd', 'prettier', stop_after_first = true },
         json = { 'prettierd', 'prettier', stop_after_first = true },
         jsonc = { 'prettierd', 'prettier', stop_after_first = true },
+        zig = { 'zig', stop_after_first = true },
+        zon = { 'zig', stop_after_first = true },
       },
       -- custom fix command that will pick up any isort level fixes in the local pyproject.toml
       formatters = {
@@ -965,7 +996,8 @@ require('lazy').setup({
       completion = {
         -- By default, you may press `<c-space>` to show the documentation.
         -- Optionally, set `auto_show = true` to show the documentation after a delay.
-        documentation = { auto_show = false, auto_show_delay_ms = 500 },
+        documentation = { auto_show = true, auto_show_delay_ms = 500, window = { border = 'rounded' } },
+        menu = { border = 'rounded' },
       },
 
       sources = {
@@ -1071,6 +1103,7 @@ require('lazy').setup({
         'svelte',
         'typescript',
         'python',
+        'zig',
       },
       -- Autoinstall languages that are not installed
       auto_install = true,
