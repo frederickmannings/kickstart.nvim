@@ -1,4 +1,4 @@
---[[
+--[[init
 
 =====================================================================
 ==================== READ THIS BEFORE CONTINUING ====================
@@ -276,10 +276,10 @@ local rtp = vim.opt.rtp
 rtp:prepend(lazypath)
 
 --- Set tab stop to be more sensible than the default
-vim.o.tabstop = 4
-vim.o.shiftwidth = 4
+vim.o.tabstop = 2
+vim.o.shiftwidth = 2
 vim.o.expandtab = true
-vim.o.softtabstop = 4
+vim.o.softtabstop = 2
 
 -- [[ Configure and install plugins ]]
 --
@@ -291,8 +291,31 @@ vim.o.softtabstop = 4
 --  To update plugins you can run
 --    :Lazy update
 --
+vim.filetype.add {
+  extension = {
+    svx = 'markdown',
+  },
+}
+
 -- NOTE: Here is where you install your plugins.
 require('lazy').setup({
+  -- { 'catppuccin/nvim', name = 'catppuccin', priority = 1000 },
+  { 'tpope/vim-abolish' },
+  {
+    'EdenEast/nightfox.nvim',
+    options = {
+      colorblind = {
+        enable = false, -- Enable colorblind support
+        simulate_only = false, -- Only show simulated colorblind colors and not diff shifted
+        severity = {
+          protan = 0, -- Severity [0,1] for protan (red)
+          deutan = 0, -- Severity [0,1] for deutan (green)
+          tritan = 0, -- Severity [0,1] for tritan (blue)
+        },
+      },
+    },
+  },
+
   -- NOTE: Plugins can be added with a link (or for a github repo: 'owner/repo' link).
   'NMAC427/guess-indent.nvim', -- Detect tabstop and shiftwidth automatically
 
@@ -695,6 +718,7 @@ require('lazy').setup({
           },
         },
         gopls = {},
+        templ = {},
         svelte = {},
         tailwindcss = {},
         ruff = {},
@@ -765,15 +789,8 @@ require('lazy').setup({
           },
           rootDirectory = function(fname) return require('lspconfig.util').root_pattern('.latexmkrc', '.git', 'main.tex', '*.tex')(fname) end,
         },
-        zls = {
-          settings = {
-            enable_build_on_save = true,
-            include_dirs = {
-              '/opt/ros/jazzy/include',
-              '/opt/ros/jazzy/lib',
-            },
-          },
-        },
+        zls = {},
+        marksman = {},
       }
 
       -- Ensure the servers and tools above are installed
@@ -812,7 +829,8 @@ require('lazy').setup({
         'golangci-lint',
         'revive',
         'latexindent',
-        'markdownlint',
+        'marksman',
+        'ruff',
       })
 
       require('mason-tool-installer').setup { ensure_installed = ensure_installed }
@@ -865,7 +883,7 @@ require('lazy').setup({
       },
     },
     opts = {
-      notify_on_error = false,
+      notify_on_error = true,
       format_on_save = function(bufnr)
         -- Disable "format_on_save lsp_fallback" for languages that don't
         -- have a well standardized coding style. You can add additional
@@ -875,7 +893,7 @@ require('lazy').setup({
           return nil
         else
           return {
-            timeout_ms = 500,
+            timeout_ms = 2500,
             lsp_format = 'fallback',
           }
         end
@@ -887,35 +905,52 @@ require('lazy').setup({
         -- Conform can also run multiple formatters sequentially
         --
         -- You can use 'stop_after_first' to run the first available formatter from the list
-        javascript = { 'prettierd', 'prettier', stop_after_first = true },
-        typescript = { 'prettierd', 'prettier', stop_after_first = true },
-        typescriptreact = { 'prettierd', 'prettier', stop_after_first = true },
-        javascriptreact = { 'prettierd', 'prettier', stop_after_first = true },
-        svelte = { 'prettierd', 'prettier', stop_after_first = true },
-        css = { 'prettierd', 'prettier', stop_after_first = true },
-        scss = { 'prettierd', 'prettier', stop_after_first = true },
-        json = { 'prettierd', 'prettier', stop_after_first = true },
-        jsonc = { 'prettierd', 'prettier', stop_after_first = true },
+        javascript = { 'prettier', stop_after_first = true },
+        typescript = { 'prettier', stop_after_first = true },
+        typescriptreact = { 'prettier', stop_after_first = true },
+        javascriptreact = { 'prettier', stop_after_first = true },
+        svelte = { 'prettier', stop_after_first = true },
+        css = { 'prettier', stop_after_first = true },
+        html = { 'prettier', stop_after_first = true },
+        scss = { 'prettier', stop_after_first = true },
+        json = { 'prettier', stop_after_first = true },
+        jsonc = { 'prettier', stop_after_first = true },
         zig = { 'zig', stop_after_first = true },
         zon = { 'zig', stop_after_first = true },
+        sql = { 'pg_format' },
+        markdown = { 'prettier_markdown' },
       },
       -- custom fix command that will pick up any isort level fixes in the local pyproject.toml
       formatters = {
+        prettier_markdown = {
+          command = 'prettier',
+          args = {
+            '--parser',
+            'markdown',
+            '--stdin-filepath',
+            '$FILENAME',
+          },
+          stdin = true,
+        },
         ruff_fix = {
           command = 'ruff',
           args = { 'check', '--fix', '--stdin-filename', '$FILENAME', '-' },
           stdin = true,
         },
-        prettier = {
-          command = 'prettier',
-          args = {
-            '--stdin-filepath',
-            '$FILENAME',
-            '--plugin',
-            'prettier-plugin-svelte',
-            '--plugin',
-            'prettier-plugin-tailwindcss',
-          },
+        -- prettier = {
+        --   command = 'prettier',
+        --   args = {
+        --     '--stdin-filepath',
+        --     '$FILENAME',
+        --     '--plugin',
+        --     'prettier-plugin-svelte',
+        --     '--plugin',
+        --     'prettier-plugin-tailwindcss',
+        --   },
+        --   stdin = true,
+        -- },
+        pg_format = {
+          args = { '-', '-B' },
           stdin = true,
         },
       },
@@ -997,7 +1032,16 @@ require('lazy').setup({
       },
 
       sources = {
-        default = { 'lsp', 'path', 'snippets' },
+        default = { 'lsp', 'path', 'snippets', 'buffer' },
+        per_filetype = {
+          sql = { 'snippets', 'dadbod', 'buffer' },
+        },
+        providers = {
+          dadbod = {
+            name = 'Dadbod',
+            module = 'vim_dadbod_completion.blink',
+          },
+        },
       },
 
       snippets = { preset = 'luasnip' },
@@ -1091,7 +1135,6 @@ require('lazy').setup({
         'lua',
         'luadoc',
         'markdown',
-        'markdown_inline',
         'query',
         'vim',
         'vimdoc',
@@ -1166,6 +1209,15 @@ require('lazy').setup({
       lazy = '💤 ',
     },
   },
+})
+
+vim.api.nvim_create_autocmd('FileType', {
+  pattern = 'markdown',
+  callback = function()
+    vim.opt_local.textwidth = 80
+    vim.opt_local.wrap = true
+    vim.opt_local.linebreak = true -- wrap at word boundaries
+  end,
 })
 
 -- The line beneath this is called `modeline`. See `:help modeline`

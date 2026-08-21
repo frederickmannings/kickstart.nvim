@@ -7,7 +7,6 @@ return {
       local lint = require 'lint'
 
       lint.linters_by_ft = {
-        markdown = { 'markdownlint' },
         -- python = { 'mypy', 'ruff' },
         python = { 'ruff' },
         javascript = { 'eslint' },
@@ -27,9 +26,7 @@ return {
         if root_dir then
           local venv_tool = root_dir .. '/.venv/bin/' .. tool_name
           -- check if the tool exists in the venv
-          if vim.fn.executable(venv_tool) == 1 then
-            return venv_tool
-          end
+          if vim.fn.executable(venv_tool) == 1 then return venv_tool end
         end
 
         -- fallback to global installation
@@ -58,18 +55,14 @@ return {
       -- }
 
       -- custom ruff configuration to respect pyproject.toml and use local venv
-      lint.linters.ruff.cmd = function()
-        return get_project_tool_cmd 'ruff'
-      end
+      lint.linters.ruff.cmd = function() return get_project_tool_cmd 'ruff' end
       lint.linters.ruff.args = {
         'check',
         '--output-format=json',
         '--no-cache',
         '--quiet',
         '--stdin-filename',
-        function()
-          return vim.api.nvim_buf_get_name(0)
-        end,
+        function() return vim.api.nvim_buf_get_name(0) end,
         '-',
       }
       -------------------------------------------------------------
@@ -82,9 +75,7 @@ return {
 
         if root_dir then
           local local_eslint = root_dir .. '/node_modules/.bin/eslint'
-          if vim.fn.executable(local_eslint) == 1 then
-            return local_eslint
-          end
+          if vim.fn.executable(local_eslint) == 1 then return local_eslint end
         end
 
         return 'eslint' -- fallback to global
